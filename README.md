@@ -9,9 +9,9 @@ model to pick the *right* tool among many semantically-similar ones, the
 engine removes incompatible tools from the parser **before** calling the
 model.
 
-**Status:** MVP — Phases 1–5 of the DDD spec are implemented and
-covered by tests. Provider-specific adapters (Phase 6) are not in
-scope yet.
+**Status:** MVP / v0.1.0 (on PyPI: `pip install adjacency-agents`) —
+the deterministic core engine plus provider adapters for OpenAI,
+Anthropic and Ollama are implemented and covered by tests.
 
 ## Why
 
