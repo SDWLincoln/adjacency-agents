@@ -6,8 +6,9 @@
 .venv/bin/pytest
 ```
 
-The suite ships at **136 tests** organized by concern. There is no
-network or filesystem I/O — every test runs against `FakeLLMClient`.
+The suite is organized by concern and covers every mandatory invariant
+from the DDD spec. There is no network or filesystem I/O — every test
+runs against `FakeLLMClient`.
 
 ```bash
 # Focused runs while iterating
