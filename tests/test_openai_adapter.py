@@ -228,11 +228,15 @@ class TestToolCallParsing:
         assert out == FinalAnswer(content="apenas texto")
 
 
-# --- tool_choice="none" on synthesis ---------------------------------
+# --- synthesis omits tool_choice when no tools are sent ---------------
 
 
 class TestSynthesisToolChoice:
-    def test_synthesis_sends_tool_choice_none(self):
+    def test_synthesis_omits_tool_choice_and_tools(self):
+        # Regression: OpenAI rejects ``tool_choice`` when ``tools`` is absent
+        # ("'tool_choice' is only allowed when 'tools' are specified"). The
+        # synthesis call carries no tools, so it must omit ``tool_choice``
+        # entirely — sending no tools already forbids tool calls.
         @tool_node(requires=["public"])
         def returns_obs() -> Observation:
             return Observation(data={"k": "v"})
@@ -248,9 +252,8 @@ class TestSynthesisToolChoice:
         engine.invoke(prompt="x", context=_ctx("public"))
 
         synth_call = fake.calls[1]
-        assert synth_call.get("tool_choice") == "none"
-        # tools either omitted or empty list — both are valid for the API
-        assert synth_call.get("tools", []) == []
+        assert "tool_choice" not in synth_call
+        assert "tools" not in synth_call
 
     def test_unexpected_tool_call_during_synthesis_raises(self):
         @tool_node(requires=["public"])

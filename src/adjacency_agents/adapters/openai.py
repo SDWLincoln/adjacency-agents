@@ -10,9 +10,11 @@ Design notes:
   shape ``client.chat.completions.create(**kwargs)``.
 * The internal JSON schema produced by ``build_json_schema`` is wrapped
   in OpenAI's ``{"type": "function", "function": {...}}`` envelope.
-* When ``allow_tool_calls=False`` the adapter sends ``tool_choice="none"``
-  and **omits** the ``tools`` argument entirely. If the model still
-  returns a tool call, ``SynthesisError`` is raised.
+* When ``allow_tool_calls=False`` the adapter **omits** both the
+  ``tools`` argument and ``tool_choice`` entirely — the OpenAI API
+  rejects ``tool_choice`` unless ``tools`` is present, and sending no
+  tools already forbids tool calls. If the model still returns a tool
+  call, ``SynthesisError`` is raised.
 * Messages with ``role="tool"`` (produced by the engine during
   synthesis) cannot be sent as-is — OpenAI requires a paired assistant
   ``tool_calls`` block, which never exists in our flow. They are
@@ -113,12 +115,13 @@ def _build_kwargs(
         "model": model,
         "messages": _convert_messages(messages),
     }
-    if allow_tool_calls and tools:
+    if tools:
         payload["tools"] = _convert_tools(tools)
-        payload["tool_choice"] = "auto"
-    else:
-        # Synthesis: forbid tool calls outright.
-        payload["tool_choice"] = "none"
+        payload["tool_choice"] = "auto" if allow_tool_calls else "none"
+    # No tools (the synthesis path) → omit ``tool_choice`` entirely. The
+    # OpenAI API rejects ``tool_choice`` when ``tools`` is absent
+    # ("'tool_choice' is only allowed when 'tools' are specified"), and not
+    # sending ``tools`` already forbids tool calls.
     if extra:
         payload.update(extra)
     return payload
