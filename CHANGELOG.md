@@ -7,6 +7,18 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.1.1] - 2026-06-05
+
+### Fixed
+
+- OpenAI adapter: the tools-disabled synthesis call no longer sends
+  `tool_choice` without `tools`. The OpenAI API rejects that combination
+  with HTTP 400 (`'tool_choice' is only allowed when 'tools' are
+  specified`), so every turn ending in an `Observation`/`dict`/`list`
+  synthesis failed against the live API. `tool_choice` is now set only
+  when `tools` is present; otherwise both are omitted (sending no tools
+  already forbids tool calls). (#4)
+
 ### Security
 
 - Provider adapters now reject engine-controlled keys (`tools`,
